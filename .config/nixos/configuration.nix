@@ -215,7 +215,7 @@
 
   programs.direnv.enable = true;
 
-  programs.dms-shell = {
+  programs.dux-shell = {
     enable = true;
     systemd.enable = false;
   };
