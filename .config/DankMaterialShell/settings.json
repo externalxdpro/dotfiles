@@ -103,6 +103,14 @@
     {
       "id": "settings",
       "enabled": false
+    },
+    {
+      "id": "wellbeing",
+      "enabled": false
+    },
+    {
+      "id": "notifications",
+      "enabled": false
     }
   ],
   "networkPreference": "wifi",
@@ -175,7 +183,16 @@
         }
       ],
       "centerWidgets": [
-        "music",
+        {
+          "id": "music",
+          "enabled": true,
+          "mediaSmoothLyrics": false,
+          "mediaShowLyrics": false,
+          "mediaShowCoverArt": false,
+          "mediaStyle": "controls",
+          "mediaAdaptiveWidthEnabled": true,
+          "mediaSize": 1
+        },
         {
           "id": "clock",
           "enabled": true,
@@ -198,7 +215,12 @@
         {
           "id": "controlCenterButton",
           "enabled": true,
-          "showMicPercent": true
+          "showMicPercent": true,
+          "showAudioPercent": false,
+          "showBatteryIcon": false,
+          "showIdleInhibitorIcon": false,
+          "showBrightnessIcon": false,
+          "showBrightnessPercent": false
         },
         "notificationButton"
       ],
@@ -252,7 +274,8 @@
       "island": false,
       "followInterfaceStyle": true,
       "widgetFollowInterfaceStyle": true,
-      "hideOnLastDisplay": false
+      "hideOnLastDisplay": false,
+      "widgetStyle": "pills"
     },
     {
       "id": "dot1796001031490",
@@ -551,5 +574,15 @@
   "interfaceStyle": "classic",
   "density": "dense",
   "blurBorderEnabled": false,
-  "radiusMode": "fixed"
+  "radiusMode": "fixed",
+  "dashOptions": {
+    "media": {
+      "artStyle": "disc",
+      "smoothLyrics": false,
+      "cardBackgrounds": true
+    }
+  },
+  "widgetColorMode": "default",
+  "barInsetPaddingSyncAll": false,
+  "centeringMode": "index"
 }
