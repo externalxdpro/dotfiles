@@ -59,6 +59,27 @@ let
 
   # Desktop: shared (any WM / session)
 
+  atom-one-dark-theme = pkgs.stdenvNoCC.mkDerivation {
+    pname = "atom-one-dark-theme";
+    version = "unstable-2026-11-28";
+
+    src = pkgs.fetchFromGitHub {
+      owner = "UnnatShaneshwar";
+      repo = "AtomOneDarkTheme";
+      rev = "master";
+      hash = "sha256-JbE9uVtlIIb0ei/XuZ2/Ccl3W2SyTYYLZgkbaXf9P2A=";
+    };
+
+    dontBuild = true;
+
+    installPhase = ''
+      runHook preInstall
+      mkdir -p $out/share/themes/AtomOneDark
+      cp -r . $out/share/themes/AtomOneDark
+      runHook postInstall
+    '';
+  };
+
   desktopCommon = with pkgs; [
     alacritty
     rofi
@@ -73,6 +94,8 @@ let
     syncthingtray
     kdePackages.breeze
     kdePackages.breeze-gtk
+    papirus-icon-theme
+    atom-one-dark-theme
   ];
 
   fileManagement = with pkgs; [
