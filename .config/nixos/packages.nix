@@ -157,6 +157,7 @@ let
     lrcget
     moonlight-qt
     # jellyfin-media-player
+    plezy
   ];
 
   # mpd = with pkgs; [
