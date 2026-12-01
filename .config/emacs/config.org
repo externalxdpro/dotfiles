@@ -510,8 +510,83 @@ This block is from Doom Emacs
   :ensure t
   :general
   (my/leader
-    "c f" '(apheleia-format-buffer :wk "Format buffer"))
+    "c f" '(my/format-region-or-buffer :wk "Format region/buffer"))
   :config
+  (require 'cl-lib)
+  (require 'eglot)
+
+  (defvar my/format-region-range nil
+    "Cons (BEG . END) bound while formatting a region in the original buffer.")
+
+  (defun my/format-region-or-buffer ()
+    "Format the selected region, or the whole buffer if nothing is selected."
+    (interactive)
+    (let ((command (apheleia--get-formatters 'interactive))
+          (beg (and (use-region-p) (region-beginning)))
+          (end (and (use-region-p) (region-end)))
+          (report (lambda (&rest args)
+                    (if-let* ((err (plist-get args :error)))
+                        (message "Format failed: %S" err)
+                      (message "Formatted")))))
+      (cond
+       ((not beg)
+        (apheleia-format-buffer command nil :callback report))
+
+       ;; LSP formatter: run in the real buffer, passing the region along
+       ((eq (alist-get (car command) apheleia-formatters) 'my/format-lsp-buffer)
+        (let ((my/format-region-range (cons beg end)))
+          (deactivate-mark)
+          (apheleia-format-buffer command nil :callback report)))
+
+       ;; anything else: format a copy and splice it back
+       (t
+        (let ((cur (current-buffer))
+              (tmp (generate-new-buffer " *format-region*")))
+          (deactivate-mark)
+          (with-current-buffer tmp
+            (cl-loop for (var . val) in (buffer-local-variables cur)
+                     unless (memq var '(enable-multibyte-characters buffer-undo-list))
+                     do (ignore-errors (set (make-local-variable var) val)))
+            (insert-buffer-substring-no-properties cur beg end)
+            (apheleia-format-buffer
+             command
+             (lambda ()
+               (with-current-buffer cur
+                 (replace-region-contents beg end (lambda () tmp) 5)))
+             :callback (lambda (&rest args)
+                         (apply report args)
+                         (when (buffer-live-p tmp)
+                           (with-current-buffer tmp
+                             (set-buffer-modified-p nil))
+                           (kill-buffer tmp))))))))))
+
+  (cl-defun my/format-lsp-buffer (&key buffer scratch callback &allow-other-keys)
+    "Apheleia formatter that formats BUFFER (or `my/format-region-range') with eglot."
+    (let* ((range my/format-region-range)
+	   (capable (with-current-buffer buffer
+		      (eglot-server-capable (if range
+                                                :documentRangeFormattingProvider
+					      :documentFormattingProvider)))))
+      (if (not capable)
+          (funcall callback (if range
+                                "LSP server doesn't support range formatting"
+			      "LSP server doesn't support formatting"))
+        (let ((edits (with-current-buffer buffer
+		       (eglot--request
+                        (eglot--current-server-or-lose)
+                        (if range :textDocument/rangeFormatting :textDocument/formatting)
+                        (append
+                         (list :textDocument (eglot--TextDocumentIdentifier))
+                         (when range
+			   (list :range (list :start (eglot--pos-to-lsp-position (car range))
+					      :end (eglot--pos-to-lsp-position (cdr range)))))
+                         (list :options (list :tabSize tab-width
+					      :insertSpaces (if indent-tabs-mode :json-false t))))))))
+          (unless (seq-empty-p edits)
+	    (with-current-buffer scratch (eglot--apply-text-edits edits)))
+          (funcall callback)))))
+
+  (add-to-list 'apheleia-formatters '(lsp . my/format-lsp-buffer))
   (setf (alist-get 'google-java-format apheleia-formatters)
         '("google-java-format" "--aosp" "-"))
   (apheleia-global-mode 1))
