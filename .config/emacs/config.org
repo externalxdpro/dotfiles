@@ -589,6 +589,7 @@ This block is from Doom Emacs
   (add-to-list 'apheleia-formatters '(lsp . my/format-lsp-buffer))
   (setf (alist-get 'google-java-format apheleia-formatters)
         '("google-java-format" "--aosp" "-"))
+  (setf (alist-get 'toml-ts-mode apheleia-mode-alist) 'lsp)
   (apheleia-global-mode 1))
 #+end_src
 
