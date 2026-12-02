@@ -181,11 +181,11 @@ overlay_color = 0x14a57cff
 # Variables
 [var]
 terminal = "alacritty"
-file_manager = "pcmanfm"
 browser = "brave"
 secondary_browser = "qutebrowser"
 emacs = "emacsclient -c -a 'emacs'"
 editor = "emacsclient -c -a 'emacs'"
+file_manager = "$emacs --eval '(dirvish-dwim)'"
 
 # Key Bindings
 # key name refer to `xev` or `wev` command output,
