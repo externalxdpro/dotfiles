@@ -23,8 +23,8 @@
   - [[#vertico][Vertico]]
 - [[#dape][Dape]]
 - [[#dired][Dired]]
+  - [[#dirvish][Dirvish]]
 - [[#direnv][Direnv]]
-- [[#dirvish][Dirvish]]
 - [[#docker][Docker]]
 - [[#eglot][Eglot]]
 - [[#elcord][Elcord]]
@@ -103,6 +103,9 @@
 
   ;; Use short answers
   (use-short-answers t)
+
+  ;; Mouse settings
+  (mouse-drag-and-drop-region-cross-program t)
 
   :config
   ;; Fonts
@@ -293,7 +296,6 @@
   
   (my/leader
     "o" '(:ignore t :wk "open")
-    "o -" '(dired-jump :wk "Dired")
     "o e" '(eshell :wk "Open eshell"))
 
   (my/leader
@@ -840,31 +842,16 @@ _r_: Restart
 * Dired
 #+begin_src emacs-lisp
 (use-package dired
-  :general (:states '(normal motion)
-		    :keymaps 'dired-mode-map
-		    "M-RET" 'dired-display-file
-		    "h" 'dired-up-directory
-		    "l" 'dired-find-file
-		    "m" 'dired-mark
-		    "t" 'dired-toggle-marks
-		    "u" 'dired-unmark
-		    "C" 'dired-do-copy
-		    "D" 'dired-do-delete
-		    "J" 'dired-goto-file
-		    "M" 'dired-do-chmod
-		    "O" 'dired-do-chown
-		    "P" 'dired-do-print
-		    "R" 'dired-do-rename
-		    "T" 'dired-do-touch
-		    "Y" 'dired-copy-filename-as-kill
-		    "+" 'dired-create-directory
-		    "-" 'dired-up-directory
-		    "% l" 'dired-downcase
-		    "% u" 'dired-upcase
-		    "; d" 'epa-dired-do-decrypt
-		    "; e" 'epa-dired-do-encrypt)
   :custom
-  (dired-listing-switches "-lah -v --group-directories-first"))
+  (dired-listing-switches "-l --almost-all --human-readable --group-directories-first --no-group")
+  (dired-kill-when-opening-new-dired-buffer t)
+  (dired-dwim-target t)
+  (dired-mouse-drag-files t)
+  :config
+  (defun my/dired-delete-permanently ()
+    (interactive)
+    (let ((delete-by-moving-to-trash nil))
+      (call-interactively #'dired-do-delete))))
 
 (use-package dired-open
   :after dired
@@ -875,29 +862,65 @@ _r_: Restart
                            ("png" . "nsxiv")
                            ("mkv" . "mpv")
                            ("mp4" . "mpv"))))
+#+end_src
 
-(use-package dired-preview
+** Dirvish
+#+begin_src emacs-lisp
+(use-package dirvish
   :after dired
   :ensure t
-  :custom
-  (dired-preview-delay 0.7)
-  (dired-preview-max-size (expt 2 20))
-  (dired-preview-ignored-extensions-regexp (concat "\\."
-                                                   "\\(gz\\|"
-                                                   "zst\\|"
-                                                   "tar\\|"
-                                                   "xz\\|"
-                                                   "rar\\|"
-                                                   "zip\\|"
-                                                   "iso\\|"
-                                                   "epub"
-                                                   "\\)"))
   :init
-  (dired-preview-global-mode 1))
+  (dirvish-override-dired-mode)
+  :general
+  (my/leader
+    "o -" '(dirvish-dwim :wk "Dired"))
+  (:states '(normal motion)
+	   :keymaps 'dirvish-mode-map
+	   "h"   'dired-up-directory
+	   "l"   'dired-find-file
+	   "J"   'dirvish-history-go-forward
+	   "K"   'dirvish-history-go-backward
+	   "m"   'dired-mark
+	   "t"   'dired-toggle-marks
+	   "u"   'dired-unmark
+	   "U"   'dired-unmark-all-marks
+	   "c"   'dirvish-yank
+	   "C"   'dirvish-copy-file-path
+	   "r"   'dirvish-move
+	   "d"   'dired-do-delete
+	   "D"   'my/dired-delete-permanently
+	   "a"   'dired-create-empty-file
+	   "A"   'dired-create-directory
+	   "o"   'dired-open-file
+	   "f"   'dirvish-narrow
+	   "z"   'dirvish-quick-access
+	   ","   'dirvish-quicksort
+	   "s"   'dirvish-fd
+	   "q"   'dirvish-quit)
+  (:states '(normal motion visual)
+	   :keymaps 'dirvish-mode-map
+	   [down-mouse-1] 'dired-mouse-drag)
+  :custom
+  (dirvish-default-layout '(1 0.125 0.375))
+  (dirvish-attributes '(vc-state nerd-icons file-size))
+  (dirvish-mode-line-format '(:left (sort symlink) :right (yank index)))
+  (dirvish-use-header-line t)
+  (dirvish-quick-access-entries
+   `(("h" "~/"            "Home")
+     ("d" "~/Downloads/"  "Downloads")
+     ("t" ,trash-directory "Trash")
+     ("r" "~/repos/"      "Repos")
+     ("s" "~/Sync/"       "Sync")
+     ("u" "~/Sync/School/Uni 3rd Year/" "Uni 3rd Year")))
+  :config
+  (dirvish-define-preview eza (file)
+    "Use eza to generate directory preview."
+    :require ("eza") ; tell Dirvish to check if we have the executable
+    (when (file-directory-p file) ; we only interest in directories here
+      `(shell . ("eza" "-al" "--color=always" "--icons=always"
+		 "--group-directories-first" ,file))))
 
-(use-package all-the-icons-dired
-  :ensure (:host github :repo "jtbm37/all-the-icons-dired")
-  :hook dired-mode)
+  (add-to-list 'dirvish-preview-dispatchers 'eza))
 #+end_src
 
 * Direnv
@@ -906,15 +929,6 @@ _r_: Restart
   :ensure t
   :config
   (direnv-mode 1))
-#+end_src
-
-* Dirvish
-#+begin_src emacs-lisp
-(use-package dirvish
-  :after dired
-  :ensure t
-  :init
-  (dirvish-override-dired-mode))
 #+end_src
 
 * Docker
