@@ -898,7 +898,7 @@ _r_: Restart
 	   "S"   'dirvish-fd-switches-menu
 	   "v"   'my/dirvish-vsplit-toggle
 	   "TAB" 'dirvish-layout-toggle
-	   "q"   'dirvish-quit)
+	   "q"   'my/dirvish-quit)
   (:states '(normal motion visual)
 	   :keymaps 'dirvish-mode-map
 	   [down-mouse-1] 'dired-mouse-drag)
@@ -955,7 +955,18 @@ _r_: Restart
       (if (or (and dv (dv-curr-layout dv))
 	      (one-window-p))
 	  (my/dirvish-vsplit)
-	(my/dirvish-undo-vsplit)))))
+	(my/dirvish-undo-vsplit))))
+
+  (defun my/dirvish-quit ()
+    "Quit dirvish with vsplit"
+    (interactive)
+    (let ((curr (selected-window)))
+      (dolist (win (window-list))
+	(unless (eq win curr)
+	  (with-current-buffer (window-buffer win)
+	    (when (derived-mode-p 'dired-mode)
+	      (delete-window win))))))
+    (dirvish-quit)))
 #+end_src
 
 * Direnv
