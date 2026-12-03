@@ -160,6 +160,14 @@ let
     plezy
   ];
 
+  mediaTools = with pkgs; [
+    vips
+    poppler-utils
+    ffmpegthumbnailer
+    mediainfo
+    imagemagick
+  ];
+
   # mpd = with pkgs; [
   #   mpd
   #   mpdris2
@@ -262,6 +270,7 @@ in
     media
     browsers
     apps
+    mediaTools
 
     hardware
     networking
