@@ -896,7 +896,7 @@ _r_: Restart
 	   ","   'dirvish-quicksort
 	   "s"   'dirvish-fd
 	   "S"   'dirvish-fd-switches-menu
-	   "v"   'my/dirvish-vsplit
+	   "v"   'my/dirvish-vsplit-toggle
 	   "TAB" 'dirvish-layout-toggle
 	   "q"   'dirvish-quit)
   (:states '(normal motion visual)
@@ -930,6 +930,10 @@ _r_: Restart
       `(shell . (,dirvish-7z-program "l" "-ba" "-bd" "-bsp0" ,file))))
   (setq dirvish-preview-dispatchers (cl-substitute 'my-archive 'archive dirvish-preview-dispatchers))
 
+  (with-eval-after-load 'dirvish-fd
+    (transient-append-suffix 'dirvish-fd-switches-menu "RET"
+      '("<return>" "Rerun" dirvish-fd--apply-switches)))
+
   (defun my/dirvish-vsplit ()
     "Split dirvish into two windows viewing the same dir"
     (interactive)
@@ -938,9 +942,20 @@ _r_: Restart
 	(dirvish-layout-toggle)))
     (evil-window-vsplit))
 
-  (with-eval-after-load 'dirvish-fd
-    (transient-append-suffix 'dirvish-fd-switches-menu "RET"
-      '("<return>" "Rerun" dirvish-fd--apply-switches))))
+  (defun my/dirvish-undo-vsplit ()
+    "Unsplit the dirvish windows into one window"
+    (interactive)
+    (delete-other-windows)
+    (dirvish-layout-toggle))
+
+  (defun my/dirvish-vsplit-toggle ()
+    "Toggle between vsplit and one-pane view"
+    (interactive)
+    (let ((dv (dirvish-curr)))
+      (if (or (and dv (dv-curr-layout dv))
+	      (one-window-p))
+	  (my/dirvish-vsplit)
+	(my/dirvish-undo-vsplit)))))
 #+end_src
 
 * Direnv
