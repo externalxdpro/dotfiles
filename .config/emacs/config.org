@@ -919,8 +919,14 @@ _r_: Restart
     (when (file-directory-p file) ; we only interest in directories here
       `(shell . ("eza" "-al" "--color=always" "--icons=always"
 		 "--group-directories-first" ,file))))
+  (add-to-list 'dirvish-preview-dispatchers 'eza)
 
-  (add-to-list 'dirvish-preview-dispatchers 'eza))
+  (dirvish-define-preview my-archive (file ext)
+    "Preview archive files with custom 7z flags."
+    :require (dirvish-7z-program)
+    (when (member ext dirvish-archive-exts)
+      `(shell . (,dirvish-7z-program "l" "-ba" "-bd" "-bsp0" ,file))))
+  (setq dirvish-preview-dispatchers (cl-substitute 'my-archive 'archive dirvish-preview-dispatchers)))
 #+end_src
 
 * Direnv
