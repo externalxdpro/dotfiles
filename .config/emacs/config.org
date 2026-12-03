@@ -906,11 +906,11 @@ _r_: Restart
   (dirvish-mode-line-format '(:left (sort symlink) :right (yank index)))
   (dirvish-use-header-line t)
   (dirvish-quick-access-entries
-   `(("h" "~/"            "Home")
-     ("d" "~/Downloads/"  "Downloads")
+   `(("h" "~/"             "Home")
+     ("d" "~/Downloads/"   "Downloads")
      ("t" ,trash-directory "Trash")
-     ("r" "~/repos/"      "Repos")
-     ("s" "~/Sync/"       "Sync")
+     ("r" "~/repos/"       "Repos")
+     ("s" "~/Sync/"        "Sync")
      ("u" "~/Sync/School/Uni 3rd Year/" "Uni 3rd Year")))
   :config
   (dirvish-define-preview eza (file)
