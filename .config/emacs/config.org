@@ -895,6 +895,7 @@ _r_: Restart
 	   "z"   'dirvish-quick-access
 	   ","   'dirvish-quicksort
 	   "s"   'dirvish-fd
+	   "S"   'dirvish-fd-switches-menu
 	   "q"   'dirvish-quit)
   (:states '(normal motion visual)
 	   :keymaps 'dirvish-mode-map
@@ -925,7 +926,11 @@ _r_: Restart
     :require (dirvish-7z-program)
     (when (member ext dirvish-archive-exts)
       `(shell . (,dirvish-7z-program "l" "-ba" "-bd" "-bsp0" ,file))))
-  (setq dirvish-preview-dispatchers (cl-substitute 'my-archive 'archive dirvish-preview-dispatchers)))
+  (setq dirvish-preview-dispatchers (cl-substitute 'my-archive 'archive dirvish-preview-dispatchers))
+
+  (with-eval-after-load 'dirvish-fd
+    (transient-append-suffix 'dirvish-fd-switches-menu "RET"
+      '("<return>" "Rerun" dirvish-fd--apply-switches))))
 #+end_src
 
 * Direnv
