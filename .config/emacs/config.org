@@ -896,6 +896,8 @@ _r_: Restart
 	   ","   'dirvish-quicksort
 	   "s"   'dirvish-fd
 	   "S"   'dirvish-fd-switches-menu
+	   "v"   'my/dirvish-vsplit
+	   "TAB" 'dirvish-layout-toggle
 	   "q"   'dirvish-quit)
   (:states '(normal motion visual)
 	   :keymaps 'dirvish-mode-map
@@ -927,6 +929,14 @@ _r_: Restart
     (when (member ext dirvish-archive-exts)
       `(shell . (,dirvish-7z-program "l" "-ba" "-bd" "-bsp0" ,file))))
   (setq dirvish-preview-dispatchers (cl-substitute 'my-archive 'archive dirvish-preview-dispatchers))
+
+  (defun my/dirvish-vsplit ()
+    "Split dirvish into two windows viewing the same dir"
+    (interactive)
+    (when-let ((dv (dirvish-curr)))
+      (when (dv-curr-layout dv)
+	(dirvish-layout-toggle)))
+    (evil-window-vsplit))
 
   (with-eval-after-load 'dirvish-fd
     (transient-append-suffix 'dirvish-fd-switches-menu "RET"
