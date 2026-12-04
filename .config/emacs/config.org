@@ -883,9 +883,9 @@ _r_: Restart
 	   "t"   'dired-toggle-marks
 	   "u"   'dired-unmark
 	   "U"   'dired-unmark-all-marks
-	   "c"   'dirvish-yank
+	   "c"   'my/dirvish-yank
 	   "C"   'dirvish-copy-file-path
-	   "r"   'dirvish-move
+	   "r"   'my/dirvish-move
 	   "d"   'dired-do-delete
 	   "D"   'my/dired-delete-permanently
 	   "a"   'dired-create-empty-file
@@ -934,6 +934,40 @@ _r_: Restart
     (transient-append-suffix 'dirvish-fd-switches-menu "RET"
       '("<return>" "Rerun" dirvish-fd--apply-switches)))
 
+  ;; Custom dirvish functions
+  (defun my/dirvish-in-vsplit-p ()
+    "Non-nil when in a Dirvish vsplit: several windows and the layout is off."
+    (when-let ((dv (dirvish-curr)))
+      (and (not (one-window-p))
+           (not (dv-curr-layout dv)))))
+
+  (defun my/dirvish--vsplit-target ()
+    "Return the other window's directory when in a Dirvish vsplit, else nil."
+    (when (my/dirvish-in-vsplit-p)
+      (dired-dwim-target-directory)))
+
+  (defun my/dirvish--ensure-marked ()
+    "Mark the file at point if the current buffer has no marked files."
+    (let ((files (dired-get-marked-files nil nil nil t)))
+      (when (and (null (cdr files)) (stringp (car files)))
+	(dired-mark 1))))
+
+  (defun my/dirvish-move ()
+    "Move marked files to the other vsplit window, else use `dirvish-move'."
+    (interactive)
+    (my/dirvish--ensure-marked)
+    (if-let ((dest (and (not current-prefix-arg) (my/dirvish--vsplit-target))))
+	(dirvish-move dest)
+      (call-interactively #'dirvish-move)))
+
+  (defun my/dirvish-yank ()
+    "Copy marked files to the other vsplit window, else use `dirvish-yank'."
+    (interactive)
+    (my/dirvish--ensure-marked)
+    (if-let ((dest (and (not current-prefix-arg) (my/dirvish--vsplit-target))))
+	(dirvish-yank dest)
+      (call-interactively #'dirvish-yank)))
+
   (defun my/dirvish-vsplit ()
     "Split dirvish into two windows viewing the same dir"
     (interactive)
@@ -951,11 +985,9 @@ _r_: Restart
   (defun my/dirvish-vsplit-toggle ()
     "Toggle between vsplit and one-pane view"
     (interactive)
-    (let ((dv (dirvish-curr)))
-      (if (or (and dv (dv-curr-layout dv))
-	      (one-window-p))
-	  (my/dirvish-vsplit)
-	(my/dirvish-undo-vsplit))))
+    (if (my/dirvish-in-vsplit-p)
+	(my/dirvish-undo-vsplit)
+      (my/dirvish-vsplit)))
 
   (defun my/dirvish-quit ()
     "Quit dirvish with vsplit"
