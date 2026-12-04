@@ -914,6 +914,7 @@ _r_: Restart
      ("r" "~/repos/"       "Repos")
      ("s" "~/Sync/"        "Sync")
      ("u" "~/Sync/School/Uni 3rd Year/" "Uni 3rd Year")))
+  (dirvish-quick-access-function 'dired)
   :config
   (dirvish-define-preview eza (file)
     "Use eza to generate directory preview."
