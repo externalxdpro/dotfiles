@@ -15,6 +15,7 @@
 - [[#apheleia][Apheleia]]
 - [[#auto-revert][Auto Revert]]
 - [[#buffer-move][Buffer Move]]
+- [[#bufler][Bufler]]
 - [[#completion][Completion]]
   - [[#consult][Consult]]
   - [[#corfu][Corfu]]
@@ -159,6 +160,18 @@
   :ensure t)
 #+end_src
 
+*** Prism
+#+begin_src emacs-lisp
+(use-package prism
+  :ensure t
+  :config
+  (defun my/prism-refresh (&rest _)
+    (when (display-graphic-p)
+      (prism-set-colors :num 16)))
+  (add-hook 'enable-theme-functions #'my/prism-refresh)
+  (add-hook 'server-after-make-frame-hook #'my/prism-refresh))
+#+end_src
+
 ** Vim Mode (Evil)
 #+begin_src emacs-lisp
 (use-package evil
@@ -253,7 +266,7 @@
   
   (my/leader
     "b" '(:ignore t :wk "buffer")
-    "b i" '(ibuffer :wk "ibuffer")
+    "b I" '(ibuffer :wk "ibuffer")
     "b k" '(kill-current-buffer :wk "Kill buffer")
     "b l" '(evil-switch-to-windows-last-buffer :wk "Last buffer")
     "b n" '(next-buffer :wk "Next buffer")
@@ -616,6 +629,22 @@ This block is from Doom Emacs
     "w L" '(buf-move-right :wk "Move window right")))
 #+end_src
 
+* Bufler
+#+begin_src emacs-lisp
+(use-package bufler
+  :ensure t
+  :after prism
+  :general
+  (my/leader
+    "b b" '(bufler-switch-buffer :wk "Switch buffer")
+    "b i" '(bufler :wk "Buffer list"))
+  :hook (bufler-list-mode . (lambda () (font-lock-mode -1)))
+  :custom
+  (bufler-face-prefix "prism-level-")
+  :config
+  (bufler-mode 1))
+#+end_src
+
 * Completion 
 ** Consult
 #+begin_src emacs-lisp
@@ -624,7 +653,7 @@ This block is from Doom Emacs
   :general
   (my/leader
     "RET" '(consult-bookmark :wk "Create/Jump to bookmark")
-    "b b" '(consult-buffer :wk "Switch buffer")
+    "b B" '(consult-buffer :wk "Switch buffer")
     "f r" '(consult-recent-file :wk "Find recent files")))
 
 (use-package consult-flycheck
