@@ -20,6 +20,7 @@ let
     btop
     caligula
     jq
+    plantuml
   ];
 
   archives = with pkgs; [
