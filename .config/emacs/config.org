@@ -61,6 +61,7 @@
   - [[#org-appear][Org Appear]]
   - [[#org-contrib][Org Contrib]]
   - [[#org-export][Org Export]]
+  - [[#org-src][Org Src]]
 - [[#pdf-tools][PDF Tools]]
 - [[#plantuml][PlantUML]]
 - [[#popper][Popper]]
@@ -1396,7 +1397,6 @@ _r_: Restart
 #+begin_src emacs-lisp
 (use-package org
   :custom
-  (org-src-preserve-indentation t)
   (org-return-follows-link t)
   (org-directory "~/Sync/Notes/")
   (org-log-done 'time)
@@ -1437,7 +1437,9 @@ _r_: Restart
     "t i" '(org-toggle-inline-images :wk "Toggle inline images")
     "t l" '(org-latex-preview :wk "Preview LaTeX for section")
     "t L" '((lambda () (interactive) (let ((current-prefix-arg '(16))) (call-interactively #'org-latex-preview))) :wk "Preview LaTeX for buffer")
-    "w" '(org-refile :wk "Refile"))
+    "w" '(org-refile :wk "Refile")
+    "'" '(org-edit-special :wk "Edit specal"))
+
   :hook
   (org-mode . (lambda () (flycheck-mode -1) (flymake-mode 1)))
   (org-mode . org-indent-mode)
@@ -1597,6 +1599,21 @@ Settings for different =ox-= packages
 		 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
 		 ("\\paragraph{%s}" . "\\paragraph*{%s}")
 		 ("\\subparagraph{%s}" . "\\subparagraph*{%s}"))))
+#+end_src
+
+** Org Src
+Custom keybindings for editing source blocks
+#+begin_src emacs-lisp
+(use-package org-src
+  :after org
+  :general
+  (my/local-leader
+    :definer 'minor-mode
+    :keymaps 'org-src-mode
+    "'" '(org-edit-src-exit :wk "Exit edit")
+    "\"" '(org-edit-src-abort :wk "Abort edit"))
+  :custom
+  (org-src-preserve-indentation t))
 #+end_src
 
 * PDF Tools
