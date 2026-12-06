@@ -130,8 +130,8 @@
       "cursorHideTimeout": 0
     }
   },
-  "acMonitorTimeout": 600,
-  "acLockTimeout": 1800,
+  "acMonitorTimeout": 0,
+  "acLockTimeout": 0,
   "acProfileName": "1",
   "batteryProfileName": "0",
   "batteryChargeLimit": 80,
