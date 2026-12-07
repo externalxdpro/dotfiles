@@ -646,6 +646,40 @@ This block is from Doom Emacs
   :custom
   (bufler-face-prefix "prism-level-")
   :config
+  (setf bufler-groups
+	(bufler-defgroups
+          (group
+           (auto-workspace))
+          (dir user-emacs-directory)
+          (group
+           (dir org-directory)
+           (group
+            (auto-indirect)
+            (auto-file))
+           (group-not "*special*" (auto-file))
+           (auto-mode))
+          (group
+           (auto-project))
+          (group
+           (group-or "*Help/Info*"
+                     (mode-match "*Help*" (rx bos (or "help-" "helpful-")))
+                     (mode-match "*Info*" (rx bos "info-"))))
+          (group
+           (group-and "*Special*"
+                      (lambda (buffer)
+			(unless (or (funcall (mode-match "Magit" (rx bos "magit-status"))
+                                             buffer)
+                                    (funcall (mode-match "Dired" (rx bos "dired"))
+                                             buffer)
+                                    (funcall (auto-file) buffer))
+                          "*Special*")))
+           (group
+            (name-match "**Special**"
+			(rx bos "*" (or "Messages" "Warnings" "scratch" "Backtrace") "*")))
+           (group
+            (mode-match "*Magit* (non-status)" (rx bos (or "magit" "forge") "-"))
+            (auto-directory))
+           (auto-mode))))
   (bufler-mode 1))
 #+end_src
 
