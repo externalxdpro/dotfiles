@@ -168,7 +168,10 @@
   :config
   (defun my/prism-refresh (&rest _)
     (when (display-graphic-p)
-      (prism-set-colors :num 16)))
+      (prism-set-colors
+	:num 16
+	:desaturations '(0)
+	:lightens '(0))))
   (add-hook 'enable-theme-functions #'my/prism-refresh)
   (add-hook 'server-after-make-frame-hook #'my/prism-refresh))
 #+end_src
