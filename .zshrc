@@ -17,14 +17,23 @@ source "${ZINIT_HOME}/zinit.zsh"
 path=($HOME/.local/bin $HOME/Applications $HOME/.config/emacs/bin $HOME/.cargo/bin $HOME/.ghcup/bin $path)
 export PATH
 
+# Skips p10k process-tree ssh detection
+typeset -gx P9K_SSH=0
+
 # Plugins
 zinit ice depth=1
 zinit light romkatv/powerlevel10k
-zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-autosuggestions
-zinit light Aloxaf/fzf-tab
+
+zvm_after_init_commands+=('eval "$(fzf --zsh)"' '_fix_bindings')
+
 zinit light jeffreytse/zsh-vi-mode
+
+ZINIT[COMPINIT_OPTS]=-C
+zinit wait lucid for \
+    blockf zsh-users/zsh-completions \
+    atinit"zicompinit; zicdreplay" Aloxaf/fzf-tab \
+    atload"_zsh_autosuggest_start; _fix_bindings" zsh-users/zsh-autosuggestions \
+    zsh-users/zsh-syntax-highlighting
 
 # Fix oh-my-zsh snippets
 _fix-omz-plugin() {
@@ -52,11 +61,6 @@ _fix-omz-plugin() {
 # Snippets
 zinit wait lucid atpull"%atclone" atclone"_fix-omz-plugin" for \
     OMZP::{command-not-found,emacs,git,ssh,sudo}
-
-# Load completions
-autoload -U compinit && compinit
-
-zinit cdreplay -q
 
 # Prompt
 [[ ! -f ~/.config/powerlevel10k/p10k.zsh ]] || source ~/.config/powerlevel10k/p10k.zsh
@@ -143,6 +147,3 @@ alias psa="ps auxf"
 alias psgrep="ps aux | grep -v grep | grep -i -e VSZ -e"
 alias psmem='ps auxf | sort -nr -k 4'
 alias pscpu='ps auxf | sort -nr -k 3'
-
-# Shell integrations
-eval "$(fzf --zsh)"
