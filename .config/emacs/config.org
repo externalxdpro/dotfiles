@@ -16,6 +16,7 @@
 - [[#auto-revert][Auto Revert]]
 - [[#buffer-move][Buffer Move]]
 - [[#bufler][Bufler]]
+- [[#calfw][Calfw]]
 - [[#completion][Completion]]
   - [[#consult][Consult]]
   - [[#corfu][Corfu]]
@@ -681,6 +682,109 @@ This block is from Doom Emacs
             (auto-directory))
            (auto-mode))))
   (bufler-mode 1))
+#+end_src
+
+* Calfw
+#+begin_src emacs-lisp
+(use-package calfw
+  :after org
+  :ensure (:host github :repo "kiwanami/emacs-calfw" :files ("*.el"))
+  :general
+  (my/leader
+    "o c" '(my/open-calendar :wk "Open calendar"))
+  (:states '(normal motion visual)
+	   :keymaps 'calfw-calendar-mode-map
+	   "q" 'kill-current-buffer
+	   "RET" 'calfw-show-details-command
+	   "TAB" 'calfw-navi-next-item-command
+	   "<backtab>" 'calfw-navi-prev-item-command
+	   "." 'calfw-navi-goto-today-command
+	   "t" 'calfw-navi-goto-today-command
+	   "^" 'calfw-navi-goto-week-begin-command
+	   "$" 'calfw-navi-goto-week-end-command
+	   "<" 'calfw-navi-previous-month-command
+	   ">" 'calfw-navi-next-month-command
+	   "C-h" 'calfw-navi-previous-month-command
+	   "C-l" 'calfw-navi-next-month-command
+	   "D" 'calfw-change-view-day
+	   "M" 'calfw-change-view-month
+	   "T" 'calfw-change-view-two-weeks
+	   "W" 'calfw-change-view-week
+	   "g r" 'calfw-refresh-calendar-buffer
+	   "h" 'calfw-navi-previous-day-command
+	   "j" 'calfw-navi-next-week-command
+	   "k" 'calfw-navi-previous-week-command
+	   "l" 'calfw-navi-next-day-command
+	   "H" 'calfw-navi-goto-first-date-command
+	   "L" 'calfw-navi-goto-last-date-command)
+  (:states '(normal motion visual)
+	   :keymaps 'calfw-details-mode-map
+	   "q" 'calfw-details-kill-buffer-command
+	   "RET" nil
+	   "TAB" 'calfw-details-navi-next-item-command
+	   "<backtab>" 'calfw-details-navi-prev-item-command
+	   "C-j" 'calfw-details-navi-next-item-command
+	   "C-k" 'calfw-details-navi-prev-item-command)
+  :custom
+  (calfw-display-calendar-holidays nil)
+  :config
+  (setq calfw-face-item-separator-color nil
+        calfw-render-line-breaker 'calfw-render-line-breaker-none
+        calfw-fchar-junction ?╋
+        calfw-fchar-vertical-line ?┃
+        calfw-fchar-horizontal-line ?━
+        calfw-fchar-left-junction ?┣
+        calfw-fchar-right-junction ?┫
+        calfw-fchar-top-junction ?┯
+        calfw-fchar-top-left-corner ?┏
+        calfw-fchar-top-right-corner ?┓)
+
+  (require 'calfw-ical)
+  (require 'calfw-org)
+
+  (defun my/calendar-color (collection)
+    "Read the color vdirsyncer stored for COLLECTION, or fall back to a default."
+    (let ((file (expand-file-name (concat collection "/color") "~/Calendar/")))
+      (if (file-readable-p file)
+          (let ((color (string-trim
+			(with-temp-buffer
+                          (insert-file-contents file)
+                          (buffer-string)))))
+            ;; #rrggbbaa -> #rrggbb
+            (if (= (length color) 9)
+		(substring color 0 7)
+              color))
+	"Red")))
+
+  (defun my/calendar-ics-name (file)
+    "Return the X-WR-CALNAME of ICS FILE, or nil if it has none."
+    (with-temp-buffer
+      (insert-file-contents file nil 0 4096)
+      (goto-char (point-min))
+      (when (re-search-forward "^X-WR-CALNAME\\(?:;[^:\n]*\\)?:\\(.*\\)$" nil t)
+	(let ((name (match-string 1)))
+          (setq name (replace-regexp-in-string "\r\\'" "" name))
+          (setq name (replace-regexp-in-string "\\\\\\([,;\\\\]\\)" "\\1" name))
+          (setq name (replace-regexp-in-string "\\\\[nN]" " " name))
+          (unless (string-empty-p (string-trim name))
+            (string-trim name))))))
+
+  (defun my/calendar-ical-sources ()
+    "Create one calfw-ical source per .ics file."
+    (mapcar (lambda (file)
+              (let* ((base (file-name-sans-extension
+                            (file-name-nondirectory file)))
+                     (name (or (my/calendar-ics-name file) base)))
+		(calfw-ical-create-source file name (my/calendar-color base))))
+            (directory-files (expand-file-name "~/Calendar/") t "\\.ics\\'")))
+
+  (defun my/open-calendar ()
+    (interactive)
+    (calfw-open-calendar-buffer
+     :contents-sources
+     (cons (calfw-org-create-source nil "Org" "White")
+	   (my/calendar-ical-sources)))
+    (calfw-navi-goto-today-command)))
 #+end_src
 
 * Completion 
@@ -1702,6 +1806,7 @@ Custom keybindings for editing source blocks
 			      messages-mode
 			      occur-mode
 			      special-mode
+			      calfw-details-mode
 			      "\\*Messages\\*"
 			      "Output\\*$"
 			      "\\*Async Shell Command\\*"
