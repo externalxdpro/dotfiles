@@ -34,6 +34,8 @@
 
   boot.resumeDevice = "/dev/disk/by-uuid/4e1a9acb-ddd5-4187-a27f-01a3fa73dbb9";
 
+  boot.supportedFilesystems = [ "nfs" ];
+
   networking.hostName = "ext-nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
