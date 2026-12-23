@@ -295,11 +295,11 @@
 
   (my/leader
     "f" '(:ignore t :wk "file")
-    "f c" '(my/copy-this-file :wk "Copy file")
+    "f C" '(my/copy-this-file :wk "Copy file")
     "f d" '(my/delete-this-file :wk "Delete file")
     "f f" '(find-file :wk "Find file")
     "f s" '(save-buffer :wk "Save file")
-    "f r" '(my/move-this-file :wk "Rename/move file"))
+    "f R" '(my/move-this-file :wk "Rename/move file"))
 
   (my/leader
     "h" '(:ignore t :wk "help")
