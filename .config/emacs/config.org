@@ -1014,9 +1014,12 @@ _r_: Restart
 (use-package dired
   :custom
   (dired-listing-switches "-l --almost-all --human-readable --group-directories-first --no-group")
-  (dired-kill-when-opening-new-dired-buffer t)
   (dired-dwim-target t)
   (dired-mouse-drag-files t)
+  (dired-auto-revert-buffer #'dired-buffer-stale-p)
+  (dired-recursive-copies 'always)
+  (dired-recursive-deletes 'top)
+  (dired-create-destination-dirs 'ask)
   :config
   (defun my/dired-delete-permanently ()
     (interactive)
