@@ -13,10 +13,6 @@ if [ ! -d "$ZINIT_HOME" ]; then
 fi
 source "${ZINIT_HOME}/zinit.zsh"
 
-# Set path
-path=($HOME/.local/bin $HOME/Applications $HOME/.config/emacs/bin $HOME/.cargo/bin $HOME/.ghcup/bin $path)
-export PATH
-
 # Skips p10k process-tree ssh detection
 typeset -gx P9K_SSH=0
 
