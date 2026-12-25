@@ -233,6 +233,16 @@
 		(evil-terminal-cursor-changer-activate)))))
 #+end_src
 
+*** Evil Nerd Commenter
+#+begin_src emacs-lisp
+(use-package evil-nerd-commenter
+  :ensure t
+  :after evil
+  :config
+  (define-key evil-normal-state-map (kbd "gc") #'evilnc-comment-operator)
+  (define-key evil-visual-state-map (kbd "gc") #'evilnc-comment-operator))
+#+end_src
+
 ** Keybindings (General)
 #+begin_src emacs-lisp
 (use-package general
@@ -266,8 +276,7 @@
   :config
   (my/leader
     "." '(find-file :wk "Find file")
-    "SPC" '(execute-extended-command :wk "Run command")
-    "TAB TAB" '(comment-line :wk "Comment/Uncomment lines"))
+    "SPC" '(execute-extended-command :wk "Run command"))
   
   (my/leader
     "b" '(:ignore t :wk "buffer")
