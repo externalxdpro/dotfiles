@@ -13,6 +13,7 @@ while true; do
     selectedWallpaper="${wallpapers[$wallpaperIndex]}"
 
     awww img "$selectedWallpaper"
+    dms ipc call wallpaper set "$selectedWallpaper"
 
     sleep 1h
 done
