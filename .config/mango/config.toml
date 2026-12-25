@@ -289,10 +289,11 @@ file_manager = "$emacs --eval '(dirvish-dwim)'"
 
 # Gesture Bindings
 [gesturebind.default]
-"NONE+Left+3" = "focusdir,left"
-"NONE+Right+3" = "focusdir,right"
-"NONE+Up+3" = "focusdir,up"
-"NONE+Down+3" = "focusdir,down"
+# Setup three finger drag from https://github.com/lmr97/linux-3-finger-drag
+# "NONE+Left+3" = "focusdir,left"
+# "NONE+Right+3" = "focusdir,right"
+# "NONE+Up+3" = "focusdir,up"
+# "NONE+Down+3" = "focusdir,down"
 "NONE+Right+4" = "viewprev_have_client"
 "NONE+Left+4" = "viewnext_have_client"
 "NONE+Up+4" = "enteroverview"
