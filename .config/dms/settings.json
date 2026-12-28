@@ -685,5 +685,7 @@
       }
     }
   ],
-  "lockScreenShowPowerActions": false
+  "lockScreenShowPowerActions": false,
+  "lockPamPath": "/etc/pam.d/system-auth",
+  "lockPamInlineFprint": true
 }
